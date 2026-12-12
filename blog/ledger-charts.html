@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blog/ledger-charts.html · 缘渗 · Yu Qirui</title>
+<meta name="description" content="缘渗 · Yu Qirui 的项目、博客与工具下载。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html">缘渗 · Yu Qirui</a>
+    <nav class="links">
+      <a href="../index.html" data-i18n="nav.home">nav.home</a><a href="../projects.html" data-i18n="nav.projects">nav.projects</a><a href="../blog/index.html" data-i18n="nav.blog">nav.blog</a><a href="../tools.html" data-i18n="nav.tools">nav.tools</a><a href="../about.html" data-i18n="nav.about">nav.about</a>
+    </nav>
+    <button class="lang">EN</button>
+  </div>
+</header>
+<main><div class="wrap">
+
+<section class="hero"><h1>简账开发记录：双饼图、柱状图和“禁止遮挡”</h1></section>
+<article class="post">
+  <div class="date">2026-12-12 · Android / 自绘图表</div>
+  <p>简账的图表没有用第三方库，全部是 <code>View.onDraw</code> 自绘。早期版本出现过标题压饼图、图例压图表、月份标签被柱子盖住的问题。</p>
+  <h2>分区布局</h2>
+  <p>参考成熟图表库（HelloCharts / MPAndroidChart）的思路，把每个区域固定下来：</p>
+  <ul>
+    <li>饼图：顶部 0–24px 放标题，24–(height-8) 画饼，图例只占右侧预留宽度</li>
+    <li>柱状图：顶部放图例，中间绘图区，底部 36px 留给月份标签</li>
+    <li>切换按钮移出图表容器，放在图表上方独立一行</li>
+  </ul>
+  <h2>两个实际坑</h2>
+  <p>一是把 dp 值直接当 px 用，在高密度屏上图例被算成“没有空间”而全部截断；二是标签基线与柱子底部重叠。修法是所有绘图尺寸都从 <code>height</code>/<code>width</code> 推导，并给标签留固定高度。</p>
+  <p>最后配色按提示修正：支出红、收入绿，饼图和柱状图保持一致。</p>
+</article>
+</div></main>
+<footer class="site">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;width:100%">
+    <span data-i18n="copy">© 2026 缘渗 · Yu Qirui</span>
+    <span><a href="https://github.com/Yu-Qirui" target="_blank" rel="noopener">GitHub</a>
+      · <a href="../about.html" data-i18n="nav.about">关于</a></span>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

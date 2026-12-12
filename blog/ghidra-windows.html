@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blog/ghidra-windows.html · 缘渗 · Yu Qirui</title>
+<meta name="description" content="缘渗 · Yu Qirui 的项目、博客与工具下载。">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html">缘渗 · Yu Qirui</a>
+    <nav class="links">
+      <a href="../index.html" data-i18n="nav.home">nav.home</a><a href="../projects.html" data-i18n="nav.projects">nav.projects</a><a href="../blog/index.html" data-i18n="nav.blog">nav.blog</a><a href="../tools.html" data-i18n="nav.tools">nav.tools</a><a href="../about.html" data-i18n="nav.about">nav.about</a>
+    </nav>
+    <button class="lang">EN</button>
+  </div>
+</header>
+<main><div class="wrap">
+
+<section class="hero"><h1>在 Windows 上部署 Ghidra 12.2：JDK 25 这一步不能省</h1></section>
+<article class="post">
+  <div class="date">2026-12-12 · Ghidra / Java / Windows</div>
+  <p>Ghidra 是 NSA 开源的逆向工程套件。官网只提供 zip 包，解压后运行 <code>ghidraRun.bat</code> 即可，但它对 JDK 版本有硬性要求。</p>
+  <h2>踩坑：JDK 21 不够用</h2>
+  <p>我先装了 Microsoft OpenJDK 21，设置 <code>JAVA_HOME</code> 后启动，控制台直接报：</p>
+  <pre><code>JDK 25+ (64-bit) could not be found and must be manually chosen!
+WARNING: JAVA_HOME environment specifies unsupported java version</code></pre>
+  <p>Ghidra 12.2 要求 <strong>JDK 25 或更新</strong>。换成 OpenJDK 25 后，启动状态栏显示 <code>Ghidra startup complete (12955 ms)</code>，正常进入主界面。</p>
+  <h2>可复用的做法</h2>
+  <ul>
+    <li>JDK 单独放目录（如 <code>D:\Ghidra\jdk25</code>），不污染系统 PATH</li>
+    <li>启动脚本里显式设置 <code>JAVA_HOME</code> 再调用 <code>ghidraRun.bat</code></li>
+    <li>桌面快捷方式指向 <code>wscript.exe 启动.vbs</code>，VBS 里隐藏控制台窗口，避免黑框常驻</li>
+  </ul>
+  <blockquote>便携版做法：Ghidra 的全部配置和项目都可以放在程序目录旁边，方便整个文件夹搬走。</blockquote>
+</article>
+</div></main>
+<footer class="site">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;width:100%">
+    <span data-i18n="copy">© 2026 缘渗 · Yu Qirui</span>
+    <span><a href="https://github.com/Yu-Qirui" target="_blank" rel="noopener">GitHub</a>
+      · <a href="../about.html" data-i18n="nav.about">关于</a></span>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
