@@ -3,7 +3,7 @@
   var dict = {
     zh: {
       "nav.home":"首页","nav.projects":"项目","nav.blog":"博客","nav.tools":"工具","nav.about":"关于",
-      "hero.title":"做点小工具，记录点技术。","hero.sub":"喜欢把复杂的东西做简单：离线记账、反向工程、把家里的服务放到外面。这里放我的项目、文章和下载。",
+      "hero.title":"做点小工具，记录点技术。","hero.sub":"算法题解、逆向工程笔记、开发记录。写下来，主要是给自己看，也希望对别人有用。",
       "hero.btn1":"看看项目","hero.btn2":"读读文章",
       "sec.projects":"项目","sec.posts":"最新文章","sec.about":"关于",
       "proj.ledger":"简账 Ledger：完全离线的记账应用","proj.ledger.desc":"Android 原生 + 桌面端，SQLite 本地存储，双饼图/柱状图，CSV 导入导出，无网络权限。",
@@ -19,7 +19,7 @@
     },
     en: {
       "nav.home":"Home","nav.projects":"Projects","nav.blog":"Blog","nav.tools":"Tools","nav.about":"About",
-      "hero.title":"Small tools, clear notes.","hero.sub":"I like making complex things simple: offline bookkeeping, reverse engineering, exposing home services. Projects, posts and downloads live here.",
+      "hero.title":"Small tools, clear notes.","hero.sub":"Algorithm write-ups, reverse-engineering notes, dev logs. Written mainly for myself, hopefully useful to others too.",
       "hero.btn1":"See projects","hero.btn2":"Read posts",
       "sec.projects":"Projects","sec.posts":"Latest posts","sec.about":"About",
       "proj.ledger":"Ledger: a fully offline expense tracker","proj.ledger.desc":"Native Android + desktop, local SQLite, dual pie / bar charts, CSV import & export, no network permission.",
