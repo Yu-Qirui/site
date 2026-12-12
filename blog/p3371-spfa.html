@@ -44,7 +44,7 @@ window.MathJax = {
 3 4 3
 1 4 4</code></pre>
 <div class="sample-label">样例 1 输出</div><pre><code>0 2 4 3</code></pre>
-<p>数据范围：$1\le n\le 10^4$，$1\le m\le 5\times 10^5$，$w\ge 0$，$\sum w<2^{31}$，<strong>数据随机</strong>。时空限制 1000ms / 128MB。</p>
+<p>数据范围：$1\le n\le 10^4$，$1\le m\le 5\times 10^5$，$w\ge 0$，$\sum w&lt;2^{31}$，<strong>数据随机</strong>。时空限制 1000ms / 128MB。</p>
 <blockquote>题面背景里还有一句很重要的话："本题测试数据为随机数据，在考试中可能会出现构造数据让 SPFA 不通过，如有需要请移步 P4779。" 所以这篇题解讲 SPFA，但要记住它只是这一题的"通关姿势"，不是万能的。</blockquote>
 <h2>二、心路历程（我的思考流水账）</h2>
 <blockquote>说明：下面是我从读题到 AC 的思考过程，写出来给同样卡住的同学参考，比直接看结论有用得多。</blockquote>
@@ -53,12 +53,12 @@ window.MathJax = {
 <p><strong>第 10 分钟：听说 Bellman-Ford 可以"队列优化"。</strong><br>书上讲 Bellman-Ford 要对所有边松弛 $n-1$ 轮，$O(nm)=5\times10^9$，太慢。但它有个很自然的优化：每一轮里绝大多数松弛都是白做的，只有"距离刚刚变小"的点，才可能让它的出边终点也变小。于是拿一个队列存这些点，处理到队空为止。这就是 SPFA，代码短、思路直白，而且本题数据随机，正好是它最擅长的场合。</p>
 <p><strong>第 20 分钟：链式前向星建图。</strong><br>$m\le 5\times10^5$，必须要邻接表。我选了链式前向星：<code>head[x]</code> 指向 $x$ 的第一条出边，每条边记 <code>to / w / nxt</code>（下一条边的编号）。<code>head</code> 初始为 0，用 0 表示"没有边"，所以边的编号必须从 1 开始——这就是 <code>add</code> 里写 <code>++tot</code> 的原因。</p>
 <p><strong>第 25 分钟：WA 了两次，都是细节。</strong><br>第一次：<code>v[x]</code> 的含义是"$x$ 在队列里"，我只在入队时设为 1，却忘了<strong>出队时清 0</strong>。结果一个点的距离以后再被更新时，因为 <code>v</code> 还是 1，就不会重新入队，答案偏大。第二次：题意要求不可达输出 $2^{31}-1$，我直接把自己写的初始值输出了。改完这两处就 AC 了。</p>
-<p><strong>第 40 分钟：看题解，发现自己的初始值有隐患。</strong><br>我随手写了 <code>d[i] = 1e9</code> 当无穷大，输出时也拿它当"不可达"标记。但题目只说 $\sum w<2^{31}$，也就是说合法的最短路径可以接近 $2^{31}$，<strong>可能超过 $10^9$</strong>，甚至恰好等于 $10^9$——那就会被我的代码判成"不可达"。另外 <code>int</code> 的 <code>d[x] + z</code> 在极端数据下也会溢出。本题随机数据放了我一马，但严格来说得修：把距离换成 <code>long long</code>，无穷大取 $10^{18}$。</p>
+<p><strong>第 40 分钟：看题解，发现自己的初始值有隐患。</strong><br>我随手写了 <code>d[i] = 1e9</code> 当无穷大，输出时也拿它当"不可达"标记。但题目只说 $\sum w&lt;2^{31}$，也就是说合法的最短路径可以接近 $2^{31}$，<strong>可能超过 $10^9$</strong>，甚至恰好等于 $10^9$——那就会被我的代码判成"不可达"。另外 <code>int</code> 的 <code>d[x] + z</code> 在极端数据下也会溢出。本题随机数据放了我一马，但严格来说得修：把距离换成 <code>long long</code>，无穷大取 $10^{18}$。</p>
 <p><strong>第 50 分钟：AC，顺手记下结论。</strong><br>SPFA 平均很快，但最坏 $O(nm)$，出题人想卡是能卡死的（加强版 P4779 就是专门卡 SPFA 的）。所以正式比赛里，没有负权边就老老实实写堆优化 Dijkstra；只有存在负权边、又没有负环时，才轮到 SPFA 上场。</p>
 <h2>三、思路推导</h2>
 <h3>3.1 松弛操作：最短路算法的"原子动作"</h3>
 <p>记 $d[v]$ 为"当前已知的 $s\to v$ 最短距离（的上界）"。所有最短路算法都围绕一个动作展开——<strong>松弛</strong>边 $(u,v,w)$：</p>
-<blockquote>若 $d[v] > d[u] + w$，则令 $d[v] = d[u] + w$。</blockquote>
+<blockquote>若 $d[v] &gt; d[u] + w$，则令 $d[v] = d[u] + w$。</blockquote>
 <p>含义是："如果先走到 $u$ 再走这条边更近，那就把 $v$ 的最短路更新成这条路径"。初始时 $d[s]=0$，其余为 $+\infty$。</p>
 <h3>3.2 Bellman-Ford：每一轮松弛所有边</h3>
 <p>Bellman-Ford 的做法最简单粗暴：把全部 $m$ 条边松弛一遍算一轮，做 $n-1$ 轮。</p>
@@ -79,7 +79,7 @@ window.MathJax = {
 </ul>
 <h3>3.5 用样例手算一遍</h3>
 <p>$n=4$，$s=1$，边：$1\to2(2)$、$2\to3(2)$、$2\to4(1)$、$1\to3(5)$、$3\to4(3)$、$1\to4(4)$。</p>
-<table><thead><tr><th>步骤</th><th>队列</th><th>操作</th><th>$d_1,d_2,d_3,d_4$</th></tr></thead><tbody><tr><td>初始化</td><td><code>{1}</code></td><td>$d_1=0$</td><td>$0,\infty,\infty,\infty$</td></tr><tr><td>弹出 1</td><td><code>{2,3,4}</code></td><td>$1\to2$：$d_2=2$；$1\to3$：$d_3=5$；$1\to4$：$d_4=4$</td><td>$0,2,5,4$</td></tr><tr><td>弹出 2</td><td><code>{3,4}</code></td><td>$2\to3$：$5>2+2=4$，$d_3=4$（3 已在队）；$2\to4$：$4>2+1=3$，$d_4=3$（4 已在队）</td><td>$0,2,4,3$</td></tr><tr><td>弹出 3</td><td><code>{4}</code></td><td>$3\to4$：$3>4+3=7$，不更新</td><td>$0,2,4,3$</td></tr><tr><td>弹出 4</td><td><code>{}</code></td><td>4 没有出边</td><td>$0,2,4,3$</td></tr></tbody></table>
+<table><thead><tr><th>步骤</th><th>队列</th><th>操作</th><th>$d_1,d_2,d_3,d_4$</th></tr></thead><tbody><tr><td>初始化</td><td><code>{1}</code></td><td>$d_1=0$</td><td>$0,\infty,\infty,\infty$</td></tr><tr><td>弹出 1</td><td><code>{2,3,4}</code></td><td>$1\to2$：$d_2=2$；$1\to3$：$d_3=5$；$1\to4$：$d_4=4$</td><td>$0,2,5,4$</td></tr><tr><td>弹出 2</td><td><code>{3,4}</code></td><td>$2\to3$：$5&gt;2+2=4$，$d_3=4$（3 已在队）；$2\to4$：$4&gt;2+1=3$，$d_4=3$（4 已在队）</td><td>$0,2,4,3$</td></tr><tr><td>弹出 3</td><td><code>{4}</code></td><td>$3\to4$：$3&gt;4+3=7$，不更新</td><td>$0,2,4,3$</td></tr><tr><td>弹出 4</td><td><code>{}</code></td><td>4 没有出边</td><td>$0,2,4,3$</td></tr></tbody></table>
 <p>队列空，答案 $0\ 2\ 4\ 3$，与样例一致。</p>
 <h2>四、代码逐段讲解（按我的代码来）</h2>
 <pre><code>int n, m, s, d[10100], v[500100], tot, head[500100];
@@ -127,7 +127,7 @@ struct node {
     }</code></pre>
 <p>输出：可达输出距离，不可达输出 $2147483647$。行末多一个空格一般 OJ 不判错。</p>
 <h2>五、完整代码</h2>
-<blockquote>和我最初 AC 的版本相比改了几处（<strong>思路完全没变</strong>，都是安全性 / 常数层面的调整）：<br>1. <code>d</code> 从 <code>int</code> 改成 <code>long long</code>，无穷大从 <code>1e9</code> 改成 <code>1e18</code>——本题 $\sum w<2^{31}$，合法距离可能超过 $10^9$，<code>1e9</code> 当无穷大会误判，<code>int</code> 做加法也可能溢出（见坑点 2、3）；<br>2. 输出判断从 <code>d[i] != 1000000000</code> 改成 <code>d[i] == INF</code>，不可达仍输出 <code>2147483647</code>；<br>3. <code>v</code> 数组从 <code>500100</code> 缩小到 <code>10100</code>（当时手滑开大了，多占了内存，不影响正确性）；<br>4. <code>main</code> 里的读入变量 <code>v</code> 改名 <code>vv</code>，避免和全局数组 <code>v</code> 重名；<br>5. 加入 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>——$5\times 10^5$ 条边，<code>cin</code> 默认速度偏慢。</blockquote>
+<blockquote>和我最初 AC 的版本相比改了几处（<strong>思路完全没变</strong>，都是安全性 / 常数层面的调整）：<br>1. <code>d</code> 从 <code>int</code> 改成 <code>long long</code>，无穷大从 <code>1e9</code> 改成 <code>1e18</code>——本题 $\sum w&lt;2^{31}$，合法距离可能超过 $10^9$，<code>1e9</code> 当无穷大会误判，<code>int</code> 做加法也可能溢出（见坑点 2、3）；<br>2. 输出判断从 <code>d[i] != 1000000000</code> 改成 <code>d[i] == INF</code>，不可达仍输出 <code>2147483647</code>；<br>3. <code>v</code> 数组从 <code>500100</code> 缩小到 <code>10100</code>（当时手滑开大了，多占了内存，不影响正确性）；<br>4. <code>main</code> 里的读入变量 <code>v</code> 改名 <code>vv</code>，避免和全局数组 <code>v</code> 重名；<br>5. 加入 <code>ios::sync_with_stdio(false); cin.tie(nullptr);</code>——$5\times 10^5$ 条边，<code>cin</code> 默认速度偏慢。</blockquote>
 <pre><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 
@@ -203,14 +203,14 @@ int main() {
 <li><strong>空间</strong>：邻接表 $O(n+m)$，距离数组 $O(n)$，队列 $O(n)$，总计 $O(n+m)$，本题约 $5\times10^5$ 条边，远小于 128MB。</li>
 </ul>
 <h2>七、易错点 / 踩坑记录</h2>
-<p>1. <strong>不可达要输出 $2^{31}-1=2147483647$</strong>，不是初始的无穷大、不是 <code>0</code>、也不是 <code>-1</code>。我一开始就把自己写的 <code>1e9</code> 输出出去了。<br>2. <strong>无穷大要足够大</strong>：题目保证 $\sum w<2^{31}$，所以合法最短距离最大可以接近 $2^{31}\approx2.1\times10^9$。用 <code>1e9</code> 当无穷大，会把距离 $>10^9$ 的可达点误判成不可达；距离恰好等于 $10^9$ 时也会误判。建议 <code>const long long INF = 1e18;</code>（或 <code>0x3f3f3f3f3f3f3f3fLL</code>）。<br>3. <strong>距离用 <code>long long</code></strong>：<code>int</code> 下 <code>d[x] + z</code> 在极端数据里会溢出（<code>d[x]</code> 和 <code>z</code> 都可能接近 $2^{31}$），一旦溢出成负数，<code>if (d[y] > d[x] + z)</code> 就会做出完全错误的更新。本题数据随机侥幸没炸，但我看到好多人的第一版都栽在这。<br>4. <strong>出队时必须 <code>v[x] = 0</code></strong>：<code>v</code> 的含义是"在队列中"，不是"已访问/已确定最短路"。忘记清标记 → 该点以后距离再变小也不会入队 → 答案偏大。这是 SPFA 新手最经典的 bug。<br>5. <strong>链式前向星的两套写法别混</strong>：<code>head</code> 初始化为 0 时，边编号从 1 开始（<code>++tot</code>），循环条件写 <code>for (int j = head[x]; j; j = edge[j].nxt)</code>；若 <code>memset(head, -1, ...)</code>，则边编号从 0 开始（<code>tot++</code>），循环条件写 <code>j != -1</code>。混用会越界或者死循环。<br>6. <strong>重边 / 自环不用特判</strong>：直接加边，SPFA 会自动取最优。题面 Update 明确说明两点之间可能有多条边。<br>7. <strong>队列只清一次</strong>：本题只有一组数据，<code>dis()</code> 只调用一次，队列全局没问题；如果要多组数据，记得每次清空队列、清空 <code>head</code> 和 <code>tot</code>。<br>8. <strong>起点自己到自己距离为 0</strong>：<code>d[s]=0</code> 已经处理；$n=1$ 时输出 <code>0</code>，正确。<br>9. <strong>输入输出常数</strong>：$m=5\times10^5$，<code>cin</code> 记得关同步（或改用 <code>scanf</code>），否则可能被输入拖慢。<br>10. <strong>SPFA 不是万能</strong>：没有负权边时，堆优化 Dijkstra 才是标准答案（$O(m\log n)$ 稳定）；SPFA 只在"有负权、无负环"或者"数据弱"时好用。别忘了加强版 P4779。</p>
+<p>1. <strong>不可达要输出 $2^{31}-1=2147483647$</strong>，不是初始的无穷大、不是 <code>0</code>、也不是 <code>-1</code>。我一开始就把自己写的 <code>1e9</code> 输出出去了。<br>2. <strong>无穷大要足够大</strong>：题目保证 $\sum w&lt;2^{31}$，所以合法最短距离最大可以接近 $2^{31}\approx2.1\times10^9$。用 <code>1e9</code> 当无穷大，会把距离 $&gt;10^9$ 的可达点误判成不可达；距离恰好等于 $10^9$ 时也会误判。建议 <code>const long long INF = 1e18;</code>（或 <code>0x3f3f3f3f3f3f3f3fLL</code>）。<br>3. <strong>距离用 <code>long long</code></strong>：<code>int</code> 下 <code>d[x] + z</code> 在极端数据里会溢出（<code>d[x]</code> 和 <code>z</code> 都可能接近 $2^{31}$），一旦溢出成负数，<code>if (d[y] &gt; d[x] + z)</code> 就会做出完全错误的更新。本题数据随机侥幸没炸，但我看到好多人的第一版都栽在这。<br>4. <strong>出队时必须 <code>v[x] = 0</code></strong>：<code>v</code> 的含义是"在队列中"，不是"已访问/已确定最短路"。忘记清标记 → 该点以后距离再变小也不会入队 → 答案偏大。这是 SPFA 新手最经典的 bug。<br>5. <strong>链式前向星的两套写法别混</strong>：<code>head</code> 初始化为 0 时，边编号从 1 开始（<code>++tot</code>），循环条件写 <code>for (int j = head[x]; j; j = edge[j].nxt)</code>；若 <code>memset(head, -1, ...)</code>，则边编号从 0 开始（<code>tot++</code>），循环条件写 <code>j != -1</code>。混用会越界或者死循环。<br>6. <strong>重边 / 自环不用特判</strong>：直接加边，SPFA 会自动取最优。题面 Update 明确说明两点之间可能有多条边。<br>7. <strong>队列只清一次</strong>：本题只有一组数据，<code>dis()</code> 只调用一次，队列全局没问题；如果要多组数据，记得每次清空队列、清空 <code>head</code> 和 <code>tot</code>。<br>8. <strong>起点自己到自己距离为 0</strong>：<code>d[s]=0</code> 已经处理；$n=1$ 时输出 <code>0</code>，正确。<br>9. <strong>输入输出常数</strong>：$m=5\times10^5$，<code>cin</code> 记得关同步（或改用 <code>scanf</code>），否则可能被输入拖慢。<br>10. <strong>SPFA 不是万能</strong>：没有负权边时，堆优化 Dijkstra 才是标准答案（$O(m\log n)$ 稳定）；SPFA 只在"有负权、无负环"或者"数据弱"时好用。别忘了加强版 P4779。</p>
 <h2>八、后记</h2>
 <p>SPFA 的定位可以总结成一句话：<strong>Bellman-Ford 的队列实现</strong>——用"只有距离变小的点才可能继续松弛别人"这一观察，把 $O(nm)$ 的最坏复杂度在随机数据上压得很低。</p>
 <p>几个和它相关的知识点，学完这题可以顺手收进工具箱：</p>
 <ul>
 <li><strong>判负环</strong>：记录每个点的入队次数，若某个点入队次数 $\ge n$，说明存在负环（本题 $w\ge0$，用不到，但模板题经常连带考）。</li>
 <li><strong>SLF 优化</strong>（Small Label First）：把普通 <code>queue</code> 换成 <code>deque</code>，新点入队时如果它的距离比队首小，就放到队首——常数更小，但同样不改变最坏复杂度，本题不需要这么麻烦。</li>
-<li><strong>堆优化 Dijkstra</strong>：用 <code>priority_queue<pair<long long,int>, vector<...>, greater<...>></code> 代替 SPFA 的队列，每次取距离最小的点扩展，复杂度 $O(m\log n)$，无负权边时的标准解法。这题 AC 之后强烈建议去写一遍 P4779，正好把两套模板都练到。</li>
+<li><strong>堆优化 Dijkstra</strong>：用 <code>priority_queue&lt;pair&lt;long long,int&gt;, vector&lt;...&gt;, greater&lt;...&gt;&gt;</code> 代替 SPFA 的队列，每次取距离最小的点扩展，复杂度 $O(m\log n)$，无负权边时的标准解法。这题 AC 之后强烈建议去写一遍 P4779，正好把两套模板都练到。</li>
 </ul>
 <p>最后提醒一句：模板题 AC 不等于掌握。SPFA 的"出队清标记"、"无穷大设置"，加上 Dijkstra 的"懒惰删除"，是短路径这一块最容易在考场上翻车的几个细节，写的时候多留个心眼。</p>
 </article>

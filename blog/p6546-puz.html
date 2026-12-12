@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P6546 [COCI 2010/2011 #2] PUŽ 题解 · 缘渗 · Yu Qirui</title>
+<meta name="description" content="蜗牛爬井：把最后一天单独拎出来，一行整除式直接出答案。">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../assets/js/mathjax.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html">缘渗 · Yu Qirui</a>
+    <nav class="links">
+      <a href="../index.html" data-i18n="nav.home">首页</a>
+      <a href="index.html" data-i18n="nav.blog">博客</a>
+      <a href="../about.html" data-i18n="nav.about">关于</a>
+    </nav>
+    <button class="lang">EN</button>
+  </div>
+</header>
+<main><div class="wrap">
+<section class="hero"><h1>P6546 [COCI 2010/2011 #2] PUŽ 题解</h1></section>
+<article class="post">
+  <div class="date">2026-12-13 · 数学 / 向上取整 · O(1)</div>
+<p><strong>题意</strong>：蜗牛白天爬 $a$、晚上滑 $b$，井高 $v$，问第几天到顶。保证 $1\le b&lt;a\le v\le10^9$。</p>
+<p><strong>思路</strong>：最后一天到顶就不再下滑，把它单独拎出来。第 $n$ 天早上高度为 $(n-1)(a-b)$，这天再爬 $a$ 到顶：</p>
+<p>$$(n-1)(a-b)+a\ge v\ \Longrightarrow\ n=1+\left\lceil\frac{v-a}{a-b}\right\rceil$$</p>
+<p>整数向上取整直接化简：</p>
+<p>$$\left\lceil\frac{v-a}{a-b}\right\rceil=\frac{(v-a)+(a-b)-1}{a-b}=\frac{v-b-1}{a-b}$$</p>
+<p>所以答案一行就够（和原来"整除 $+1$、不整除 $+2$"等价，只是把 <code>if</code> 合并了）。</p>
+<p><strong>代码</strong>：</p>
+<pre><code>#include&lt;bits/stdc++.h&gt;
+using namespace std;
+int a,b,v;
+int main(){cin&gt;&gt;a&gt;&gt;b&gt;&gt;v;cout&lt;&lt;(v-b-1)/(a-b)+1;}</code></pre>
+<p><strong>复杂度</strong>：$O(1)$。</p>
+<p><strong>小坑</strong>：不能直接 $\lceil v/(a-b)\rceil$（最后一天不滑，例：$a=5,b=2,v=17$，直接算是 $6$，答案是 $5$）；$v=a$ 时公式自然输出 $1$，不用特判。</p>
+</article>
+<p style="margin-top:28px"><a href="index.html" data-i18n="blog.back">← 返回博客</a></p>
+</div></main>
+<footer class="site">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;width:100%">
+    <span data-i18n="copy">© 2026 缘渗 · Yu Qirui</span>
+    <span><a href="https://github.com/Yu-Qirui" target="_blank" rel="noopener">GitHub</a>
+      · <a href="../about.html" data-i18n="nav.about">关于</a></span>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
