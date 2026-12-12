@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1966 [NOIP 2013 提高组] 火柴排队 题解 · 缘渗 · Yu Qirui</title>
+<meta name="description" content="排序不等式 + 归并排序求逆序对：从读题到 AC 的完整思考过程。">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="../assets/js/mathjax.js"></script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html">缘渗 · Yu Qirui</a>
+    <nav class="links">
+      <a href="../index.html" data-i18n="nav.home">首页</a>
+      <a href="../projects.html" data-i18n="nav.projects">项目</a>
+      <a href="index.html" data-i18n="nav.blog">博客</a>
+      <a href="../tools.html" data-i18n="nav.tools">工具</a>
+      <a href="../about.html" data-i18n="nav.about">关于</a>
+    </nav>
+    <button class="lang">EN</button>
+  </div>
+</header>
+<main><div class="wrap">
+<section class="hero"><h1>P1966 [NOIP 2013 提高组] 火柴排队 题解</h1></section>
+<article class="post">
+  <div class="date">2026-12-13 · NOIP 2013 · 排序不等式 / 归并排序</div>
+<blockquote><strong>题目链接</strong>：<a href="https://www.luogu.com.cn/problem/P1966" target="_blank" rel="noopener">P1966 [NOIP 2013 提高组] 火柴排队</a><br><strong>算法</strong>：排序不等式 + 归并排序求逆序对<br><strong>时间复杂度</strong>：$O(n\log n)$　<strong>空间复杂度</strong>：$O(n)$</blockquote>
+<h2>〇、一句话做法</h2>
+<p>把两列火柴各自按高度排序，"第 $k$ 小的对第 $k$ 小的"就是距离最小的配对方式。把这种配对关系写成一个关于原下标的排列 $c$，答案就是 $c$ 的逆序对数，对 $10^8-3=99999997$ 取模。</p>
+<h2>一、题意</h2>
+<p>有两列火柴，每列 $n$ 根，第 $i$ 根的高度分别为 $a_i,b_i$，<strong>同一列内高度互不相同</strong>。距离定义为</p>
+<p>$$\sum_{i=1}^{n}(a_i-b_i)^2$$</p>
+<p>每次可以交换<strong>同一列中相邻的两根</strong>火柴（算一次交换），求让距离最小所需的最少交换次数，答案对 $10^8-3$ 取模。</p>
+<p>样例：</p>
+<div class="sample-label">样例 1 输入</div><pre><code>4
+2 3 1 4
+3 2 1 4</code></pre>
+<div class="sample-label">样例 1 输出</div><pre><code>1</code></pre>
+<div class="sample-label">样例 2 输入</div><pre><code>4
+1 3 4 2
+1 7 2 4</code></pre>
+<div class="sample-label">样例 2 输出</div><pre><code>2</code></pre>
+<p>样例 1 最小距离为 $0$（交换第一列前两根后两列完全相同），只需要 $1$ 次；样例 2 最小距离为 $10$，需要 $2$ 次。</p>
+<p>数据范围：$1\le n\le 10^5$，$0\le a_i,b_i<2^{31}$，且对任意 $i<j$ 有 $a_i\ne a_j,\ b_i\ne b_j$。</p>
+<hr>
+<h2>二、心路历程（我的思考流水账）</h2>
+<blockquote>说明：下面是我从读题到 AC 的思考过程，写出来给同样卡住的同学参考，比直接看结论有用得多。</blockquote>
+<p><strong>第 0 分钟：读完题，先被 $10^5$ 吓住。</strong><br>第一反应是枚举第一列的所有排列，算距离取最小——$10^5!$，人类感谢你的贡献。于是马上意识到：这题一定有个"最优排列长什么样"的结论，否则没法做。</p>
+<p><strong>第 10 分钟：先把"最小距离"拿下。</strong><br>把平方展开：</p>
+<p>$$\sum(a_i-b_i)^2=\sum a_i^2+\sum b_i^2-2\sum a_ib_i$$</p>
+<p>前两项和排列无关，所以问题等价于<strong>最大化</strong> $\sum a_ib_i$。这个形式太熟了——排序不等式！两列都按高度从小到大排，同序配对时乘积和最大，距离最小。到这里，第一座大山翻过去了。</p>
+<p><strong>第 20 分钟：第一次翻车，读题不仔细。</strong><br>题目问"最少交换次数"，我脑子里第一反应是置换环：如果<strong>任意交换</strong>，答案是 $n-\text{环数}$。手算样例 1 竟然也是 $1$，我差点就交了。再读一遍题面：<strong>相邻两根火柴</strong>……相邻交换的最少次数是<strong>逆序对</strong>数，不是环数！样例 1 两种算法恰好都等于 $1$，完美地没暴露我。从此我读题逐字读。</p>
+<p><strong>第 30 分钟：两列都能换，到底换哪列？</strong><br>我先"耍赖"假设只动第一列、第二列不动，手玩了几组小数据，答案都对。为了说服自己，我按高度排名来思考：对任意一对排名 $(r,s)$，比较它们在两列原始序列里的前后关系——</p>
+<ul>
+<li>如果两列里顺序<strong>不同</strong>，最终要求两边排名顺序一致，那么这对火柴至少要在某一列里被"翻"一次；</li>
+<li>如果两列里顺序<strong>相同</strong>，最终也必须仍然相同，这对就一次都不用动（动就要两列一起动，亏）。</li>
+</ul>
+<p>所以最优策略就是：把"顺序不同"的那些对，全在第一列里翻掉。只动一列不亏，这就是后面正确性证明的核心。</p>
+<p><strong>第 40 分钟：把目标排列显式构造出来。</strong><br>既然只动第一列，就要知道"最终第一列第 $j$ 个位置应该放原来哪根火柴"。把两列都按 (高度, 原下标) 排序，记：</p>
+<ul>
+<li>$pa[k]$ = 第一列中第 $k$ 小的火柴的<strong>原下标</strong>；</li>
+<li>$pb[k]$ = 第二列中第 $k$ 小的火柴的<strong>原下标</strong>。</li>
+</ul>
+<p>最优方案要求第一列第 $k$ 小和第二列第 $k$ 小站在同一个位置。固定第二列不动，那么第二列的原位置 $pb[k]$ 上最终必须站着第一列中第 $k$ 小的火柴，也就是原下标 $pa[k]$ 的那根。于是得到排列</p>
+<p>$$c\big[pb[k]\big]=pa[k]$$</p>
+<p>含义是"第一列最终第 $j$ 个位置放原下标为 $c[j]$ 的火柴"。把第一列从原顺序 $[1,2,\dots,n]$ 变成 $c$，最少相邻交换次数就是 $c$ 的逆序对数。</p>
+<p><strong>第 55 分钟：求逆序对。</strong><br>树状数组要离散化，我第一反应嫌麻烦（其实本题 $c$ 是排列，值域就是 $1\sim n$，根本不用离散化，当时没转过弯）；归并排序求逆序对我更熟，还顺手学会了"合并时右半元素提前归位，左半剩下的全部比它大"这个计数技巧，就决定用它了。</p>
+<p><strong>第 70 分钟：取模，经典坑。</strong><br>题目要 $\bmod 10^8-3=99999997$，我一开始脑补成 $10^9+7$，幸好先写了递推式才反应过来。逆序对最大约 $\frac{n(n-1)}{2}\approx 5\times10^9$，<code>int</code> 装不下，必须 <code>long long</code>；每累加一次就取一次模最稳。模数我写成 <code>100000000-3</code>，一眼就能看出是 $99999997$，比写 <code>1e8-3</code> 更不容易看错。</p>
+<p><strong>第 90 分钟：对拍、调边界。</strong><br>写了个 $O(n^2)$ 的冒泡逆序对当暴力，随机生成小数据对拍，全过；又测了 $n=1$、全逆序等边界。然后数组下标从 $1$ 开始，我却把数组开成 <code>100000</code>，越界 WA 了一发，改成 <code>101000</code> 才过（$n+10$ 是 OI 常识，我交了学费）。最后把 <code>tmp</code> 从 <code>merge</code> 里挪到全局，1s 时限下快了不少（见坑点）。</p>
+<p><strong>第 100 分钟：AC，撒花。</strong></p>
+<hr>
+<h2>三、思路推导</h2>
+<h3>3.1 最小的距离怎么排：排序不等式</h3>
+<p>展开平方：</p>
+<p>$$\sum_{i=1}^{n}(a_i-b_i)^2=\sum a_i^2+\sum b_i^2-2\sum a_ib_i$$</p>
+<p>$\sum a_i^2$ 和 $\sum b_i^2$ 只和元素集合有关，与怎么排无关，所以只要让 $\sum a_ib_i$ 尽可能大。</p>
+<p><strong>排序不等式</strong>：两列从小到大排序后同序配对，乘积和最大。用邻项交换就能证明：设某组配对里存在 $a_i\le a_j$ 却配了 $b_i\ge b_j$，把这两对交换配对方式，乘积和的变化量为</p>
+<p>$$(a_ib_j+a_jb_i)-(a_ib_i+a_jb_j)=(a_j-a_i)(b_i-b_j)\ge 0$$</p>
+<p>也就是说，只要有"反序"的配对，换过来乘积和不会变小，调整到"同序"为止即可。于是最优方案就是：<strong>两列都按高度升序排，第 $k$ 小对应第 $k$ 小</strong>。</p>
+<blockquote>注意：最优方案<strong>不要求</strong>两列最后是升序，只要求"第一列第 $k$ 小与第二列第 $k$ 小位置对齐"。两列可以整体乱序，只要排名顺序一致。</blockquote>
+<h3>3.2 最少交换 = 逆序对</h3>
+<p><strong>事实</strong>：只允许交换相邻两个元素时，把一个序列变成目标顺序，最少交换次数 = 该排列的逆序对数。理由：一次相邻交换恰好让逆序对数 $\pm1$，而逆序对为 $0$ 时序列有序，所以下界是逆序对数；冒泡排序每一步都恰好消掉一个逆序对，上界也能达到。</p>
+<p>在本题中，固定第二列不动、只重排第一列时，第一列要变成排列 $c$（$c[j]$ 表示最终第 $j$ 个位置放原下标为 $c[j]$ 的火柴），所以所需次数就是 $c$ 的逆序对数。</p>
+<h3>3.3 为什么"只动一列"一定最优（下界证明）</h3>
+<p>设任意一个合法方案：第一列最终顺序对应置换 $\sigma_a$，第二列对应置换 $\sigma_b$。记"翻转的对数"为该列中相对顺序发生改变的元素对数量。一次相邻交换只改变一对元素的相对顺序，所以交换次数 $\ge \text{inv}(\sigma_a)+\text{inv}(\sigma_b)$。</p>
+<p>给火柴按高度排名 $1\sim n$。对每一对排名 $(r,s)$（$r<s$）：</p>
+<ul>
+<li>若初始时两列里 $r,s$ 的先后顺序<strong>不同</strong>，最终要求两列顺序一致，所以 $a$ 列或 $b$ 列至少有一列要翻转这一对，贡献至少 $1$ 次交换；</li>
+<li>若初始时顺序<strong>相同</strong>，最终也必须仍相同，因此这一对要么两列都不翻，要么两列都翻，贡献为 $0$ 或 $2$，不会更优。</li>
+</ul>
+<p>于是总交换次数至少是"初始时两列先后顺序不同的排名对数"。而对排列 $c$ 来说，$c$ 的一个逆序对 $(j_1<j_2,\ c[j_1]>c[j_2])$ 恰好对应 $pb$ 下标顺序与 $pa$ 下标顺序相反的一对排名，即"初始顺序不同"的排名对。所以</p>
+<p>$$\text{最少交换次数}\ \ge\ \text{inv}(c)$$</p>
+<p>另一方面，只重排第一列、把它变成 $c$，恰好只翻转这些"顺序不同"的排名对，花费正好 $\text{inv}(c)$ 次，且两列的排名顺序变得完全一致，方案合法。上下界吻合，答案就是 $\text{inv}(c)$。</p>
+<h3>3.4 用样例 1 走一遍</h3>
+<p>第一列 $a=[2,3,1,4]$，第二列 $b=[3,2,1,4]$。</p>
+<p>排序后：</p>
+<table><thead><tr><th>排名 $k$</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>$pa[k]$：$a$ 中第 $k$ 小的原下标</td><td>3</td><td>1</td><td>2</td><td>4</td></tr><tr><td>$pb[k]$：$b$ 中第 $k$ 小的原下标</td><td>3</td><td>2</td><td>1</td><td>4</td></tr></tbody></table>
+<p>按 $c[pb[k]]=pa[k]$ 填入：</p>
+<ul>
+<li>$c[3]=pa[1]=3$</li>
+<li>$c[2]=pa[2]=1$</li>
+<li>$c[1]=pa[3]=2$</li>
+<li>$c[4]=pa[4]=4$</li>
+</ul>
+<p>得到 $c=[2,1,3,4]$，逆序对只有 $(2,1)$ 一个，答案是 $1$。</p>
+<p>验证：交换第一列前两根得 $[3,2,1,4]$，与第二列完全相同，距离 $0$，确实 $1$ 次就够。</p>
+<h3>3.5 归并排序求逆序对</h3>
+<p>逆序对定义：满足 $i<j$ 且 $c_i>c_j$ 的有序对 $(i,j)$ 个数。</p>
+<p>归并排序合并左右两段（各自已经有序）时，若要把右段的 $c_j$ 放到前面，说明左段剩下的 $c_i,c_{i+1},\dots,c_{r_1}$ 都比 $c_j$ 大（它们本身升序），这些元素全部与 $c_j$ 构成逆序对，一次性累加 $r_1-i+1$ 个即可。分治下去总复杂度 $O(n\log n)$。</p>
+<pre><code>while (i &lt;= r1 &amp;&amp; j &lt;= r2) {
+    if (c[i] &lt;= c[j]) {
+        tmp[k++] = c[i++];
+    } else {
+        tmp[k++] = c[j++];
+        tot += r1 - i + 1;   // 左半剩下的都比 c[j] 大
+        tot %= mod;
+    }
+}</code></pre>
+<p><code>c[i] <= c[j]</code> 时优先放左边，是为了让"相等"不算逆序对；本题 $c$ 是 $1\sim n$ 的排列，元素全不同，其实写 <code><</code> 也完全一样。</p>
+<hr>
+<h2>四、代码逐段讲解（按我的代码来）</h2>
+<pre><code>long long n, tot, mod = 100000000 - 3;   // mod = 99999997
+struct z { int id, s; };                  // s = 高度，id = 原始位置
+z le1[101000], le2[101000];
+int c[101000];
+bool cmp(z a, z b) { return a.s &lt; b.s; }</code></pre>
+<ul>
+<li>用结构体把"高度 + 原下标"绑在一起，排序后原下标不会丢。</li>
+<li><code>tot</code> 是全局答案（逆序对数，边算边取模），<code>mod</code> 就是题目给的 $10^8-3$。</li>
+<li>数组开到 $n+10$ 附近的 <code>101000</code>，下标从 $1$ 开始也不越界。</li>
+</ul>
+<pre><code>for (int i = 1; i &lt;= n; i++) { scanf("%d", &amp;le1[i].s); le1[i].id = i; }
+for (int i = 1; i &lt;= n; i++) { scanf("%d", &amp;le2[i].s); le2[i].id = i; }
+sort(le1 + 1, le1 + n + 1, cmp);
+sort(le2 + 1, le2 + n + 1, cmp);</code></pre>
+<p>读入并记录原下标；两列分别按高度排序。因为题目保证同一列内高度互不相同，所以排序后的顺序唯一，不需要 <code>stable_sort</code>，也不用担心并列。</p>
+<pre><code>for (int i = 1; i &lt;= n; i++) c[le2[i].id] = le1[i].id;</code></pre>
+<p><strong>全题最核心的一行。</strong> 排序后，<code>le1[i].id</code> 就是 $pa[i]$，<code>le2[i].id</code> 就是 $pb[i]$；我们固定第二列不动，那么第二列的原位置 <code>le2[i].id</code> 上最终要放第一列中第 $i$ 小的火柴，即原下标 <code>le1[i].id</code>，所以 <code>c[le2[i].id] = le1[i].id</code>。</p>
+<pre><code>void merge(int l1, int r1, int l2, int r2) {
+    int i = l1, j = l2, k = l1;
+    while (i &lt;= r1 &amp;&amp; j &lt;= r2) {
+        if (c[i] &lt;= c[j]) tmp[k++] = c[i++];
+        else {
+            tmp[k++] = c[j++];
+            tot += r1 - i + 1;      // 左半剩余元素都与 c[j] 构成逆序对
+            tot %= mod;
+        }
+    }
+    while (i &lt;= r1) tmp[k++] = c[i++];
+    while (j &lt;= r2) tmp[k++] = c[j++];
+    for (int p = l1; p &lt;= r2; p++) c[p] = tmp[p];
+}
+
+void work(int l, int r) {
+    if (l == r) return;
+    int mid = (l + r) &gt;&gt; 1;
+    work(l, mid);
+    work(mid + 1, r);
+    merge(l, mid, mid + 1, r);
+}</code></pre>
+<p>标准的归并排序，只是在"右边元素提前归位"时顺手把逆序对累加进 <code>tot</code>。递归到底层后逐层合并，答案就统计完了。</p>
+<pre><code>work(1, n);
+printf("%lld", tot);</code></pre>
+<p>不用特判 $n=1$：<code>work(1,1)</code> 直接返回，<code>tot=0</code>，输出 $0$，刚好正确。</p>
+<hr>
+<h2>五、完整代码</h2>
+<blockquote>与我最开始写的版本相比只有几处与思路无关的小调整：<br>1. <code>tmp</code> 数组从 <code>merge</code> 函数内部挪到全局（1s 时限下的常数优化，原因见坑点 6）；<br>2. <code>n</code> 是 <code>long long</code>，读入格式从 <code>%d</code> 改成 <code>%lld</code>（原来那样写属于未定义行为，在 64 位环境下"碰巧能过"，不要学）；<br>3. 归并最后把 <code>tmp</code> 复制回 <code>c</code> 的循环变量改名为 <code>p</code>，避免和外层的 <code>i</code> 重名（纯风格问题）。</blockquote>
+<pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+const int MAXN = 101000;                 // n &lt;= 1e5，多开一点
+long long n, tot, mod = 100000000 - 3;   // 答案对 10^8-3 = 99999997 取模
+
+struct z {
+    int id, s;                           // s = 高度，id = 原始位置
+};
+z le1[MAXN], le2[MAXN];
+
+int c[MAXN];                             // 第一列的目标排列
+int tmp[MAXN];                           // 归并排序的临时数组
+
+bool cmp(z a, z b) {
+    return a.s &lt; b.s;
+}
+
+void merge(int l1, int r1, int l2, int r2) {
+    int i = l1, j = l2, k = l1;
+    while (i &lt;= r1 &amp;&amp; j &lt;= r2) {
+        if (c[i] &lt;= c[j]) {
+            tmp[k++] = c[i++];
+        } else {
+            tmp[k++] = c[j++];
+            tot += r1 - i + 1;           // 左半剩余元素都与 c[j] 构成逆序对
+            tot %= mod;
+        }
+    }
+    while (i &lt;= r1) tmp[k++] = c[i++];
+    while (j &lt;= r2) tmp[k++] = c[j++];
+    for (int p = l1; p &lt;= r2; p++) c[p] = tmp[p];
+}
+
+void work(int l, int r) {
+    if (l == r) return;
+    int mid = (l + r) &gt;&gt; 1;
+    work(l, mid);
+    work(mid + 1, r);
+    merge(l, mid, mid + 1, r);
+}
+
+int main() {
+    scanf("%lld", &amp;n);
+    for (int i = 1; i &lt;= n; i++) {
+        scanf("%d", &amp;le1[i].s);
+        le1[i].id = i;
+    }
+    for (int i = 1; i &lt;= n; i++) {
+        scanf("%d", &amp;le2[i].s);
+        le2[i].id = i;
+    }
+
+    sort(le1 + 1, le1 + n + 1, cmp);
+    sort(le2 + 1, le2 + n + 1, cmp);
+
+    // 固定第二列，构造第一列的目标排列：c[b 中第 i 小的原下标] = a 中第 i 小的原下标
+    for (int i = 1; i &lt;= n; i++) {
+        c[le2[i].id] = le1[i].id;
+    }
+
+    work(1, n);                          // 归并排序求逆序对
+    printf("%lld", tot);
+    return 0;
+}</code></pre>
+<hr>
+<h2>六、复杂度分析</h2>
+<ul>
+<li>两列排序：各 $O(n\log n)$；</li>
+<li>归并排序求逆序对：$O(n\log n)$；</li>
+<li>总时间复杂度 $O(n\log n)$，空间 $O(n)$（<code>c</code>、<code>tmp</code> 和结构体数组）。$n=10^5$ 稳过。</li>
+</ul>
+<hr>
+<h2>七、易错点 / 踩坑记录</h2>
+<p>1. <strong>模数是 $10^8-3=99999997$</strong>，不是 $10^9+7$，也不是 $10^9-3$。建议直接写 <code>100000000-3</code>，一眼可读。<br>2. <strong>逆序对要开 <code>long long</code></strong>：最大约 $n(n-1)/2\approx 5\times 10^9$，<code>int</code> 存不下；而且每累加一次就 <code>%=mod</code> 最稳。<br>3. <strong>合并时别漏 <code>+1</code></strong>：<code>tot += r1 - i + 1;</code>，写成 <code>r1 - i</code> 会少算一个。<br>4. <strong>相邻交换 vs 任意交换</strong>：本题只能换相邻两根，答案是<strong>逆序对</strong>；如果题目改成"任意交换两根"，答案才是 $n-\text{置换环数}$，两者别混。<br>5. <strong>$c$ 的方向</strong>：<code>c[b的原下标] = a的原下标</code>。写反其实也对（彩蛋：排列与其逆的逆序对数相同），但含义要前后一致，别构造到一半换方向。<br>6. <strong>卡常</strong>：原来我把 <code>int tmp[101000]={0}</code> 写在 <code>merge</code> 里面，每次调用都要在栈上开约 $400\text{KB}$ 并清零；归并一共调用 $n-1$ 次，光清零就写了约 $40\text{GB}$ 内存，1s 时限下容易被卡。把它挪到全局（且不用清零，因为本次合并只会用到 $[l_1,r_2]$ 且写完立刻读）既省时间又省栈。另一种写法是 <code>static int tmp[...]</code>。<br>7. <strong>数组大小</strong>：下标从 $1$ 开始，开 <code>n+10</code> 以上；<code>101000</code> 是安全的。<br>8. <strong>$n=1$ 边界</strong>：<code>work(1,1)</code> 直接返回，输出 $0$，不用特判。<br>9. <strong>题目保证同一列内高度互不相同</strong>，所以两列直接 <code>sort</code> 就行；如果哪天遇到同列有相同高度的版本，排序后的配对就不唯一，需要额外处理并列，不能无脑照搬。</p>
+<hr>
+<h2>八、后记</h2>
+<p>这题是排序不等式和逆序对的经典缝合，理清两条主线就不难：</p>
+<p>1. <strong>距离最小</strong> $\Rightarrow$ 排序后同序配对（排序不等式）；<br>2. <strong>相邻交换最少</strong> $\Rightarrow$ 相对顺序的逆序对数（固定一列，构造排列求逆序对）。</p>
+<p>两个小彩蛋：</p>
+<ul>
+<li><strong>只动一列就够</strong>：不是"两列各动一半更好"，而是"翻转的对数固定是 $\text{inv}(c)$，集中在同一列里翻最省"。</li>
+<li><strong>映射写反也过</strong>：若写成 <code>c[le1[i].id] = le2[i].id</code>，本质是求 $c^{-1}$ 的逆序对。由于置换的逆序对数满足 $\text{inv}(c)=\text{inv}(c^{-1})$（把每个逆序对 $(c_i,c_j)$ 对应到逆序对 $(j,i)$ 即可），答案不变。考试时哪种顺手写哪种。</li>
+</ul>
+<p>逆序对这一块，归并和树状数组各有所长：归并自带排序、不用离散化；树状数组单点修改 + 前缀和查询，思路更"数据结构"一点。这题两种都能 $O(n\log n)$ 通过，选自己顺手的就好。</p>
+</article>
+<p style="margin-top:28px"><a href="index.html" data-i18n="blog.back">← 返回博客</a></p>
+</div></main>
+<footer class="site">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;width:100%">
+    <span data-i18n="copy">© 2026 缘渗 · Yu Qirui</span>
+    <span><a href="https://github.com/Yu-Qirui" target="_blank" rel="noopener">GitHub</a>
+      · <a href="../about.html" data-i18n="nav.about">关于</a></span>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -68,3 +68,9 @@ article.post blockquote{border-left:3px solid var(--accent);margin:18px 0;paddin
   .donate img{width:200px}
   article.post{padding:24px 20px}
 }
+
+article.post h3{font-size:16.5px;color:var(--ink);margin:24px 0 8px;font-weight:650}
+article.post table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+article.post th,article.post td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+article.post th{background:#f2f2f5;font-weight:600}
+article.post .sample-label{font-size:12px;color:var(--muted);margin:14px 0 4px;letter-spacing:.05em}
