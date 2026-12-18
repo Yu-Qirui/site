@@ -1,0 +1,7 @@
+{
+  "name": "黑黑 AI GATEWAY",
+  "short_name": "黑黑",
+  "scope": "./",
+  "display": "standalone",
+  "start_url": "./"
+}
