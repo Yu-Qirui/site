@@ -4,8 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>缘渗 · Yu Qirui</title>
-<meta name="description" content="缘渗 · Yu Qirui 的技术文章与题解。">
+<meta name="description" content="缘渗 · Yu Qirui 的技术文章、算法题解与小游戏。在线玩 3D 骑行跑酷《鹈鹕飞车 · 极限海岸》。">
 <link rel="stylesheet" href="assets/css/style.css">
+<style>
+.hero{margin-top:0}
+.hero h1{text-wrap:balance}
+.hero p{max-width:42em;text-wrap:pretty}
+#pelican-dash{margin-top:36px;scroll-margin-top:76px}
+#pelican-dash [hidden],html:lang(en) #pelican-dash [lang=zh-CN],html:not(:lang(en)) #pelican-dash [lang=en]{display:none}
+.dash-bar,.dash-bar h2,.dash-bar a,.dash-bar button,.dash-cta,.dash-hint{display:flex;align-items:center}
+.dash-bar{gap:18px;margin-bottom:10px;min-height:34px}
+.dash-bar h2{margin:0 auto 0 0;gap:8px}
+.dash-bar a,.dash-bar button{font:inherit;font-size:14px;gap:5px;min-height:36px}
+.dash-bar button{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:0 12px;cursor:pointer}
+.dash-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.dash-bar svg,.dash-hint svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dash-stage{position:relative;isolation:isolate;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;background:#10506b;color:white}
+.dash-cover{display:flex;position:relative;align-items:center;aspect-ratio:1.92;min-height:170px;padding:0 6%;color:white}
+.dash-cover:hover{text-decoration:none}
+.dash-cover:focus-visible{outline:4px solid #ffdf69;outline-offset:-6px;border-radius:inherit}
+.dash-cover img,.dash-cover:before,.dash-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dash-cover img{z-index:-2;object-fit:cover;object-position:72% 50%;transition:transform .45s ease}
+.dash-cover:before{content:"";z-index:-1;background:linear-gradient(90deg,rgba(5,35,59,.82),rgba(6,45,70,.53) 34%,transparent 66%)}
+.dash-copy{display:flex;align-items:flex-start;flex-direction:column}
+.dash-label{display:flex;align-items:center;gap:.6em;letter-spacing:.14em;font-size:clamp(11px,1.6vw,14px);font-weight:700;color:#ffea9b}
+.dash-label:before{content:"";width:5px;height:1em;background:#ffd960;transform:skew(-20deg);box-shadow:8px 0 #ff9853;margin-right:8px}
+.dash-title{font-size:clamp(22px,6.55vw,56px);font-weight:900;letter-spacing:-.03em;line-height:1.16;margin:.18em 0;text-shadow:0 3px 0 #133d55;transform:skew(-6deg)}
+.dash-title[lang=en]{font-size:clamp(21px,5.55vw,49px)}
+.dash-blurb{font-size:clamp(14px,1.9vw,17px);font-weight:500}
+.dash-cta{gap:.55em;margin-top:1.55em;padding:.72em 1.38em;font-size:clamp(14px,1.9vw,17px);font-weight:700;line-height:1.4;border-radius:40px;background:#fff;color:#0a3952;box-shadow:0 3px 0 #0c385b45;transition:transform .2s,background .2s}
+.dash-cta svg{fill:#ef5021;width:.87em;height:.87em}
+.dash-cover:is(:hover,:focus-visible) .dash-cta{transform:translateY(-2px);background:#fff5cc}
+.dash-cover:hover img{transform:scale(1.025)}
+.dash-stage.playing{aspect-ratio:16/9;max-height:calc(100svh - 140px)}
+.dash-stage iframe{display:block;background:transparent}
+.dash-loading{position:absolute;inset:0;display:grid;place-items:center;font-weight:600}
+.dash-hint{margin:13px 0 0;color:var(--muted);font-size:13px;gap:9px}
+.dash-hint .touch{display:none}
+.dash-hint kbd{font:600 12px/1.7 system-ui,sans-serif;color:#474e53;background:white;border:1px solid #dcdfe0;border-bottom-width:2px;min-width:21px;padding:1px 5px;border-radius:5px}
+@media(pointer:coarse),(max-width:570px){
+  .dash-hint .touch{display:inline}
+  .dash-hint .keys{display:none}
+}
+@media(max-width:640px){
+  main{padding-top:36px}
+  .hero h1{font-size:clamp(23px,7.15vw,30px)}
+  #pelican-dash{margin-top:28px}
+  .dash-bar{gap:10px;margin-bottom:8px}
+  .dash-bar h2{font-size:14px}
+  .dash-bar button,.dash-bar a{font-size:13px}
+  .dash-cover{aspect-ratio:1.68;padding:0 5%}
+  .dash-blurb{display:none}
+  .dash-cta{margin-top:1.05em;padding:.67em 1.08em}
+  .dash-title{margin-top:.26em}
+  .dash-label{letter-spacing:.06em}
+}
+@media(max-width:760px) and (orientation:portrait){
+  .dash-stage.playing{aspect-ratio:auto;height:72vh;height:min(74svh,calc(100svh - 156px))}
+}
+@media(max-height:510px){
+  body:has(.dash-stage.playing) header.site{position:static}
+  #pelican-dash:has(.playing){scroll-margin-top:0}
+  .dash-stage.playing{aspect-ratio:auto;height:calc(100svh - 52px);max-height:none}
+  .dash-hint{display:none}
+}
+@media(max-width:365px){
+  .dash-bar h2 svg,.dash-bar button svg{display:none}
+  .dash-bar button{padding:0 9px}
+  .dash-cover img{object-position:63% 50%}
+  .dash-cta{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .dash-cover img,.dash-cta{transition:none;transform:none!important}
+}
+</style>
 </head>
 <body>
 <header class="site">
@@ -24,6 +97,44 @@
   <h1 data-i18n="hero.title">做点小工具，记录点技术。</h1>
   <p data-i18n="hero.sub">算法题解、逆向工程笔记、开发记录。写下来，主要是给自己看，也希望对别人有用。</p>
   <div class="btns"><a class="btn primary" href="blog/index.html" data-i18n="hero.btn2">读读文章</a></div>
+</section>
+<section id="pelican-dash" aria-labelledby="dash-heading">
+  <div class="dash-bar">
+    <h2 id="dash-heading">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10c3 0 4 3 5 10 .4 4-3.1 4.6-5.8.4L15 15H9l-1.2 1.4C5.1 20.6 1.6 20 2 16 3 9 4 6 7 6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/></svg>
+      <span lang="zh-CN">小游戏</span><span lang="en">Arcade</span>
+    </h2>
+    <a href="games/pelican-dash.html" target="_blank" rel="noopener">
+      <span lang="zh-CN">单独打开</span><span lang="en">Open in tab</span>
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9"/></svg>
+    </a>
+    <button type="button" id="dash-close" hidden>
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M3 13 13 3"/></svg>
+      <span lang="zh-CN">关闭游戏</span><span lang="en">Close</span>
+    </button>
+  </div>
+  <div class="dash-stage">
+    <a class="dash-cover" href="games/pelican-dash.html">
+      <img src="assets/img/pelican-dash.webp" alt="" width="1280" height="720" fetchpriority="high">
+      <span class="dash-copy">
+        <span class="dash-label"><span lang="zh-CN">极限海岸 · 3D 跑酷</span><span lang="en">COASTAL RUN</span></span>
+        <strong class="dash-title" lang="zh-CN">鹈鹕飞车</strong><strong class="dash-title" lang="en">Pelican Dash</strong>
+        <span class="dash-blurb" lang="zh-CN">飞越断桥，穿过金环，迎战巨蟹。</span>
+        <span class="dash-blurb" lang="en">Jump gaps and take on the giant crab.</span>
+        <span class="dash-cta">
+          <svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 2.2A1.5 1.5 0 0 1 3.3.92l9.6 5.8a1.5 1.5 0 0 1 0 2.56l-9.6 5.8A1.5 1.5 0 0 1 1 13.8Z"/></svg>
+          <span lang="zh-CN">开始游戏</span><span lang="en">Play now</span>
+        </span>
+      </span>
+    </a>
+    <div class="dash-loading" role="status" hidden><span lang="zh-CN">正在加载鹈鹕飞车…</span><span lang="en">Loading Pelican Dash…</span></div>
+  </div>
+  <p class="dash-hint">
+    <span class="keys" lang="zh-CN"><kbd>←</kbd> <kbd>→</kbd> 换道　<kbd>空格</kbd> 跳跃 / 二段跳　<kbd>↓</kbd> 俯身　<kbd>Shift</kbd> 冲刺</span>
+    <span class="keys" lang="en"><kbd>←</kbd> <kbd>→</kbd> Move　<kbd>Space</kbd> Double jump　<kbd>↓</kbd> Duck　<kbd>Shift</kbd> Dash</span>
+    <span class="touch" lang="zh-CN">左右滑动换道，轻点跳跃，下滑俯身。</span>
+    <span class="touch" lang="en">Swipe to steer or duck. Tap to jump.</span>
+  </p>
 </section>
 <section>
   <h2 data-i18n="sec.posts">最新文章</h2>
@@ -45,5 +156,45 @@
   </div>
 </footer>
 <script src="assets/js/site.js"></script>
+<script>
+(function () {
+  const section = document.getElementById('pelican-dash');
+  const stage = section.querySelector('.dash-stage');
+  const cover = section.querySelector('.dash-cover');
+  const close = document.getElementById('dash-close');
+  const loading = section.querySelector('.dash-loading');
+  let player;
+  cover.addEventListener('click', function (event) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (player) return;
+    player = document.createElement('iframe');
+    player.title = '鹈鹕飞车 · Pelican Dash';
+    player.allow = 'fullscreen; autoplay';
+    player.allowFullscreen = true;
+    player.src = cover.href;
+    player.addEventListener('load', function () {
+      if (player !== this) return;
+      loading.hidden = true;
+    }, {once:true});
+    cover.hidden = true;
+    close.hidden = loading.hidden = false;
+    stage.classList.add('playing');
+    stage.appendChild(player);
+    player.focus({preventScroll:true});
+    section.scrollIntoView({block:'start',behavior:'instant'});
+  });
+  close.addEventListener('click', function () {
+    if (!player) return;
+    player.remove();
+    player = null;
+    stage.classList.remove('playing');
+    close.hidden = loading.hidden = true;
+    cover.hidden = false;
+    cover.focus({preventScroll:true});
+    section.scrollIntoView({block:'nearest',behavior:'instant'});
+  });
+})();
+</script>
 </body>
 </html>
